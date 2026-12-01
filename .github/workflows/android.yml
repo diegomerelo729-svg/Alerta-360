@@ -18,19 +18,21 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Android SDK 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract Android project
-        run: unzip -o ALERTA_360_COMPLETO_GITHUB.zip "ALERTA_360_Android/*" -d .
+        run: |
+          unzip -o ALERTA_360_COMPLETO_GITHUB.zip "ALERTA_360_Android/*" -d .
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
@@ -38,7 +40,8 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle -p ALERTA_360_Android :app:assembleDebug
+        run: |
+          gradle -p ALERTA_360_Android :app:assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
