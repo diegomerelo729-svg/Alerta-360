@@ -1,3 +1,4 @@
+
 name: ALERTA 360 APK
 
 on:
@@ -30,14 +31,21 @@ jobs:
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Verify ZIP file
+      - name: Extract complete project
         run: |
-          ls -la
-          test -f ALERTA_360_COMPLETO_GITHUB-1.zip
+          unzip -o ALERTA_360_COMPLETO_GITHUB-1.zip -d extracted
 
-      - name: Extract Android project
+      - name: Find Android project
         run: |
-          unzip -o ALERTA_360_COMPLETO_GITHUB-1.zip "ALERTA_360_Android/*" -d .
+          PROJECT_FILE=$(find extracted -type f \( -name "settings.gradle.kts" -o -name "settings.gradle" \) -print -quit)
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "No se encontró settings.gradle"
+            find extracted -maxdepth 4 -type f
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Proyecto encontrado en: $PROJECT_DIR"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
@@ -46,11 +54,11 @@ jobs:
 
       - name: Build APK
         run: |
-          gradle -p ALERTA_360_Android :app:assembleDebug --no-daemon
+          gradle -p "$PROJECT_DIR" :app:assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ALERTA-360-APK
-          path: ALERTA_360_Android/app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
           if-no-files-found: error
