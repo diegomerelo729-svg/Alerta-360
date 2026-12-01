@@ -1,10 +1,9 @@
-
 name: ALERTA 360 APK
 
 on:
   push:
     branches:
-      - principal
+      - main
   workflow_dispatch:
 
 permissions:
@@ -15,33 +14,35 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Descargar repositorio
+      - name: Download repository
         uses: actions/checkout@v4
 
-      - name: Preparar Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Preparar Android
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Extraer proyecto
-        run: |
-          mkdir proyecto
-          unzip -q ALERTA_360_COMPLETO_GITHUB.zip -d proyecto
+      - name: Install Android SDK 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Preparar Gradle
+      - name: Extract Android project
+        run: unzip -o ALERTA_360_COMPLETO_GITHUB.zip "ALERTA_360_Android/*" -d .
+
+      - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Compilar APK
-        run: gradle -p proyecto/ALERTA_360_Android assembleDebug
+      - name: Build APK
+        run: gradle -p ALERTA_360_Android :app:assembleDebug
 
-      - name: Guardar APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ALERTA-360-APK
-          path: proyecto/ALERTA_360_Android/app/build/outputs/apk/debug/app-debug.apk
+          path: ALERTA_360_Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
