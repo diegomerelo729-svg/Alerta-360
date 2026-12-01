@@ -30,9 +30,14 @@ jobs:
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Verify ZIP file
+        run: |
+          ls -la
+          test -f ALERTA_360_COMPLETO_GITHUB-1.zip
+
       - name: Extract Android project
         run: |
-          unzip -o ALERTA_360_COMPLETO_GITHUB.zip "ALERTA_360_Android/*" -d .
+          unzip -o ALERTA_360_COMPLETO_GITHUB-1.zip "ALERTA_360_Android/*" -d .
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
