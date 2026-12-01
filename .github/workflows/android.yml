@@ -1,0 +1,47 @@
+
+name: ALERTA 360 APK
+
+on:
+  push:
+    branches:
+      - principal
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Android
+        uses: android-actions/setup-android@v3
+
+      - name: Extraer proyecto
+        run: |
+          mkdir proyecto
+          unzip -q ALERTA_360_COMPLETO_GITHUB.zip -d proyecto
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Compilar APK
+        run: gradle -p proyecto/ALERTA_360_Android assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ALERTA-360-APK
+          path: proyecto/ALERTA_360_Android/app/build/outputs/apk/debug/app-debug.apk
